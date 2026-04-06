@@ -28,6 +28,7 @@ import { Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { useAppDispatch } from "@/store";
 import { setUser } from "@/store/userSlice";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AuthOTP() {
     const otpInputRef = useRef<HTMLInputElement>(null);
@@ -70,6 +71,7 @@ export default function AuthOTP() {
             const response = await OTPAuth(data, router);
 
             if (response?.status === 429) {
+
                 toast("Warning!", {
                     style: {
                         color: "#f43f5e"
@@ -77,9 +79,10 @@ export default function AuthOTP() {
                     description: response.message,
                     richColors: true,
                 });
+                setIsClicked(false)
+                return;
             }
             if (response.status === 'SUCCESS') {
-
                 setUiLoader(true);
                 toast(response.status, {
                     style: {
@@ -95,7 +98,6 @@ export default function AuthOTP() {
                 await new Promise(resolve => setTimeout(resolve, 1000));
                 router.push('/chats');
             } else {
-                setIsClicked(false)
                 toast(response.status, {
                     style: {
                         color: `${response.status === 'SUCCESS' ? "#22c55e" : "#f43f5e"}`
@@ -103,6 +105,7 @@ export default function AuthOTP() {
                     description: response.message,
                     richColors: true,
                 });
+                setIsClicked(false)
             }
         } else {
             setOtpError(true);
@@ -138,12 +141,16 @@ export default function AuthOTP() {
                             </CardHeader>
                             {/* Card Content (Form) */}
                             <CardContent>
-                                <RadioGroup defaultValue="option-one">
-                                    <div className="flex items-center space-x-3">
-                                        <RadioGroupItem value="option-one" id="option-one" />
-                                        <Label className="text-muted-foreground" htmlFor="option-one">{maskemail}</Label>
-                                    </div>
-                                </RadioGroup>
+                                {
+                                    !maskemail ?
+                                        <Skeleton className="w-[70%] h-5 rounded-sm bg-slate-100" /> :
+                                        <RadioGroup defaultValue="option-one">
+                                            <div className="flex items-center space-x-3">
+                                                <RadioGroupItem value="option-one" id="option-one" />
+                                                <Label className="text-muted-foreground" htmlFor="option-one">{maskemail}</Label>
+                                            </div>
+                                        </RadioGroup>
+                                }
                                 <div className="flex justify-center mt-10 mb-5">
                                     <Label className="text-neutral-600" htmlFor="tabs-demo-current">Please Enter 6 Digit OTP</Label>
                                 </div>
