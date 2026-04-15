@@ -123,6 +123,7 @@ export default function Page() {
         setTtlError('')
         setFormData(prev => ({ ...prev, tittle: newTittleValue }));
     };
+
     const handleGenderAvatar = (gender) => {
         setSelectedAvatarId(null)
         setSelectedAvatar("")
@@ -162,7 +163,7 @@ export default function Page() {
             const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
             if (!validTypes.includes(file.type)) {
                 setProfileError("Only JPG, JPEG, and PNG files are allowed.");
-                e.target.value = null;
+                event.target.value = null;
                 setSelectedFile(null);
                 return;
             }
@@ -198,7 +199,6 @@ export default function Page() {
         }
 
         const imageSource = selectedFile || selectedAvatar;
-        console.log(imageSource);
         if (!imageSource) {
             setProfileError('Please upload an image or select an avatar');
             hasError = true;
@@ -224,7 +224,7 @@ export default function Page() {
                 setClicked(false);
                 toast(response.status, {
                     description: response.message,
-                    style: { color: "#22c55e",},
+                    style: { color: "#22c55e", },
                     richColors: true,
                 });
 
@@ -241,13 +241,13 @@ export default function Page() {
     };
     return (
         <div className='w-full relative min-h-screen bg-slate-100 flex justify-center items-center p-5 max-md:p-20'>
-                <div className='cursor-pointer fixed top-2 left-5 w-[150px] h-[80px]'>
-                    <Image
-                        alt='logo'
-                        src={logo}
-                        priority
-                    />
-                </div>
+            <div className='cursor-pointer fixed top-2 left-5 w-[150px] h-[80px]'>
+                <Image
+                    alt='logo'
+                    src={logo}
+                    priority
+                />
+            </div>
             <div className='bg-slate-50 w-[90%] md:w-2/3 lg:w-1/2 xl:w-1/3 2xl:w-[30%] pb-10 rounded'>
                 <div className='relative bg-gradient-to-r from-[#fff] to-blue-300 rounded-tr-lg rounded-tl-lg'>
                     <div className='py-4 px-5 z-10'>
@@ -264,7 +264,7 @@ export default function Page() {
                                 </Tooltip>
                             </div>
                         </Link> */}
-                        
+
                         <h1 className='text-lg text-center max-md:text-md font-semibold text-gray-700 border-b border-gray-600 pb-4'>Update Account</h1>
                         {/* hero section */}
                         <div className='my-5 flex justify-center'>
@@ -302,18 +302,22 @@ export default function Page() {
                                 </div>
                                 <div className='text-center'>
                                     <h3 className='text-2xl mb-1 font-bold text-gray-700'>Revamp Your Profile</h3>
-                                    <p className='text-gray-700'>Update your profile to reflect the best version of yourselt.</p>
+                                    <p className='text-gray-700'>Update your profile to reflect the best version of yourself.</p>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
+
+
+
                 {/* image chose section*/}
 
                 {profileError &&
                     <h2 className='mx-5 my-3 font-semibold text-red-600 text-sm text-center'>Warning : {profileError}</h2>
                 }
+                
                 <div className='flex flex-col sm:flex-row justify-center items-center gap-8 my-5'>
                     <Dialog open={isOpen} onOpenChange={setIsOpen}>
                         <DialogTrigger asChild >
@@ -360,7 +364,7 @@ export default function Page() {
                                                 avatarData.map((data, i) => {
                                                     return (
                                                         <div onClick={() => handleSelectAvatar(i + 1, data.link)} key={data.id} className={`relative w-[90px] h-[90px] cursor-pointer flex justify-center items-center border-4
-                                                                 ${selectedAvatarId == i + 1 ? 'border-green-500' : 'border-white'} rounded-full`}>
+                                                                 ${selectedAvatarId == i + 1 ? 'border-blue-800' : 'border-white'} rounded-full`}>
                                                             <Image
                                                                 alt='avatar'
                                                                 fill
@@ -418,7 +422,7 @@ export default function Page() {
                             </div>
                             <DialogFooter className='border-t pt-5 mt-2'>
                                 <Button onClick={() => selectedAvatar ? handleDialogAction(false, false) : handleDialogAction(false,)} variant="outline">Cancel</Button>
-                                <Button onClick={() => selectedAvatar ? handleDialogAction(false, true) : ''} className='bg-blue-800 cursor-pointer hover:bg-blue-700'>Done</Button>
+                                <Button disabled={!selectedAvatar} onClick={() => selectedAvatar ? handleDialogAction(false, true) : ''} className='bg-blue-800 cursor-pointer hover:bg-blue-700'>Done</Button>
                             </DialogFooter>
                         </DialogContent>
                     </Dialog>
@@ -481,17 +485,24 @@ export default function Page() {
                             id="file-upload"
                             type="file"
                             className="hidden"
-                            accept="image/*"
+                            accept="image/jpeg,image/jpg,image/png"
                             onChange={handleFileChange}
                         />
                     </Label>
                 </div>
+
+
+
+
+
+
+
                 {/* imputs section */}
                 <div className='flex flex-col justify-center items-center px-5 py-4'>
                     <div className='w-full'>
                         <div className="">
                             <Label htmlFor="name" className='text-slate-700'>Name - <span className='text-gray-400 font-normal'>( not editable right now! )</span></Label>
-                            <Input className='text-slate-700 mb-4 mt-2 bg-slate-50' type="text" id="name" placeholder="your name" readOnly required value={user?.name} />
+                            <Input className='text-slate-700 mb-4 mt-2 bg-slate-50' type="text" id="name" placeholder="your name" readOnly required value={user?.name || ""} />
                             <Label htmlFor="title" className='text-slate-700'>Title / Occupation
                                 {
                                     ttlError &&
