@@ -99,11 +99,11 @@ export async function middleware(request: NextRequest) {
       }
 
       //  block profile page after completion
-      // if (isProfileComplete && pathname.startsWith('/userUpdateInfo')) {
-      //   const url = request.nextUrl.clone();
-      //   url.pathname = '/chats';
-      //   return NextResponse.redirect(url);
-      // }
+      if (isProfileComplete && pathname.startsWith('/userUpdateInfo')) {
+        const url = request.nextUrl.clone();
+        url.pathname = '/chats';
+        return NextResponse.redirect(url);
+      }
 
       return NextResponse.next();
     } catch {
