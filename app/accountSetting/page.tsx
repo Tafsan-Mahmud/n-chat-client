@@ -45,7 +45,8 @@ import { toast } from 'sonner'
 import { uriAuth } from '@/public/apiuri/uri'
 import { useRouter } from 'next/navigation'
 import { passwordChange } from '@/apis/userActions/accountPassword'
-import { personalChange, validateImageFile } from '@/apis/userActions/accountPersonal'
+import {validateImageFile} from '@/lib/validateImageFile'
+import { personalChange } from '@/apis/userActions/accountPersonal'
 import { avatarJSON } from '@/public/avatarJSon/avatar'
 
 const avatarFallback = 'https://i.ibb.co.com/20knMBVT/avatar.jpg'
@@ -53,9 +54,11 @@ const avatarFallback = 'https://i.ibb.co.com/20knMBVT/avatar.jpg'
 export default function Page() {
 
   const user = useAppSelector((s) => s.user?.data)
+
   const router = useRouter();
   const [value, setValue] = useState("");
   const [open, setOpen] = useState(false);
+
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [preview, setPreview] = useState('')
   const [topBarImage, setTopBarImage] = useState('')
@@ -64,6 +67,7 @@ export default function Page() {
   const [isPersonalLoading, setIsPersonalLoading] = useState(false)
   const [isPasswordLoading, setIsPasswordLoading] = useState(false)
   const [loading, setLoading] = useState(false);
+  
   const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 

@@ -1,0 +1,440 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NCHAT — GLOBAL DESIGN TOKEN SYSTEM
+   ─────────────────────────────────────────────────────────────────────────
+   All colors, radii, and shadows live here as CSS variables.
+   Tailwind utilities are generated from the @theme block below.
+
+   HOW IT WORKS:
+   ┌──────────────────────────────────────────────────────────────────────┐
+   │  1. Raw semantic values are set in :root (light) and .dark           │
+   │  2. @theme inline maps each to a Tailwind design token              │
+   │  3. Tailwind auto-generates bg-*, text-*, border-* utilities        │
+   │                                                                      │
+   │  Result: bg-surface works in light AND dark — zero extra code.      │
+   └──────────────────────────────────────────────────────────────────────┘
+
+   QUICK REFERENCE — most used classes:
+   ┌─────────────────────────┬────────────────────────────────────────────┐
+   │  Backgrounds            │  bg-background · bg-surface · bg-surface-  │
+   │                         │  raised · bg-surface-hover · bg-overlay    │
+   ├─────────────────────────┼────────────────────────────────────────────┤
+   │  Brand                  │  bg-primary · bg-primary-hover             │
+   │                         │  text-primary · border-primary             │
+   ├─────────────────────────┼────────────────────────────────────────────┤
+   │  Text                   │  text-foreground · text-foreground-muted   │
+   │                         │  text-foreground-subtle · text-on-primary  │
+   ├─────────────────────────┼────────────────────────────────────────────┤
+   │  Borders                │  border-border · border-border-strong      │
+   │                         │  border-primary                            │
+   ├─────────────────────────┼────────────────────────────────────────────┤
+   │  Status                 │  bg-danger · text-danger · bg-danger-soft  │
+   │                         │  bg-success · bg-warning · bg-info         │
+   ├─────────────────────────┼────────────────────────────────────────────┤
+   │  Chat                   │  bg-bubble-out · bg-bubble-in              │
+   │                         │  text-bubble-out · text-bubble-in          │
+   ├─────────────────────────┼────────────────────────────────────────────┤
+   │  Sidebar                │  bg-sidebar · bg-sidebar-hover             │
+   │                         │  bg-sidebar-active                         │
+   ├─────────────────────────┼────────────────────────────────────────────┤
+   │  Inputs                 │  bg-input · border-input                   │
+   ├─────────────────────────┼────────────────────────────────────────────┤
+   │  Radius                 │  rounded-radius-sm · rounded-radius        │
+   │                         │  rounded-radius-md · rounded-radius-lg     │
+   │                         │  rounded-radius-full                       │
+   └─────────────────────────┴────────────────────────────────────────────┘
+═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── LIGHT MODE ─────────────────────────────────────────────────────────── */
+:root {
+
+  /* ── Page & Surface ─────────────────────────────────────────────── */
+  --background:        #f0f2f8;   /* overall page bg — subtle blue-grey */
+  --surface:           #ffffff;   /* cards, panels, chat area           */
+  --surface-raised:    #ffffff;   /* modals, dropdowns, elevated cards  */
+  --surface-hover:     #f5f6fb;   /* list-item hover                    */
+  --surface-active:    #eaecf8;   /* pressed / selected list item       */
+  --overlay:           rgba(0, 0, 0, 0.45); /* modal backdrop           */
+
+  /* ── Brand / Primary — #191970 Midnight Blue (fixed both modes) ─── */
+  --primary:           #191970;
+  --primary-hover:     #1e1f8e;   /* slightly lighter for hover         */
+  --primary-active:    #141559;   /* pressed                            */
+  --primary-soft:      #eaebf8;   /* very light primary tint bg         */
+  --primary-foreground:#ffffff;   /* text/icons placed on primary bg    */
+
+  /* ── Secondary ─────────────────────────────────────────────────── */
+  --secondary:         #e8eaf0;   /* secondary action button bg         */
+  --secondary-hover:   #d9dce9;
+  --secondary-foreground: #191970;
+
+  /* ── Text Hierarchy ─────────────────────────────────────────────── */
+  --foreground:        #0d0f1a;   /* headlines, primary body text       */
+  --foreground-muted:  #4a5568;   /* subheadings, metadata              */
+  --foreground-subtle: #9aa5b4;   /* placeholders, hints, timestamps    */
+  --on-primary:        #ffffff;   /* text sitting on a primary bg       */
+
+  /* ── Borders ────────────────────────────────────────────────────── */
+  --border:            #e2e6f0;   /* default dividers, input rings      */
+  --border-strong:     #c5cde0;   /* more prominent borders             */
+  --border-primary:    #191970;   /* primary-coloured border            */
+
+  /* ── Status Colors ──────────────────────────────────────────────── */
+  --success:           #10b981;
+  --success-soft:      #d1fae5;
+  --success-foreground:#065f46;
+
+  --warning:           #f59e0b;
+  --warning-soft:      #fef3c7;
+  --warning-foreground:#92400e;
+
+  --danger:            #ef4444;
+  --danger-soft:       #fee2e2;
+  --danger-foreground: #991b1b;
+  --danger-hover:      #dc2626;
+
+  --info:              #3b82f6;
+  --info-soft:         #dbeafe;
+  --info-foreground:   #1e3a8a;
+
+  /* ── Online / Presence ──────────────────────────────────────────── */
+  --online:            #22c55e;
+  --away:              #f59e0b;
+  --offline:           #9aa5b4;
+
+  /* ── Chat Bubbles ───────────────────────────────────────────────── */
+  --bubble-out:        #191970;   /* sent by current user               */
+  --bubble-out-fg:     #ffffff;
+  --bubble-in:         #ffffff;   /* received from others               */
+  --bubble-in-fg:      #0d0f1a;
+  --bubble-in-border:  #e2e6f0;
+
+  /* ── Sidebar ────────────────────────────────────────────────────── */
+  --sidebar:           #f8f9fc;
+  --sidebar-hover:     #eef0f8;
+  --sidebar-active:    #e4e6f5;   /* active chat item bg                */
+  --sidebar-foreground:#0d0f1a;
+  --sidebar-border:    #e2e6f0;
+
+  /* ── Input ──────────────────────────────────────────────────────── */
+  --input:             #ffffff;
+  --input-border:      #d1d5db;
+  --input-focus:       #191970;   /* focus ring color                   */
+  --input-placeholder: #9aa5b4;
+
+  /* ── Scrollbar ──────────────────────────────────────────────────── */
+  --scrollbar-thumb:   #c5cde0;
+  --scrollbar-track:   transparent;
+
+  /* ── Radius Scale ───────────────────────────────────────────────── */
+  --radius-sm:         0.25rem;   /* 4px  — tight elements              */
+  --radius:            0.5rem;    /* 8px  — default                     */
+  --radius-md:         0.75rem;   /* 12px — cards, inputs               */
+  --radius-lg:         1rem;      /* 16px — modals, large cards         */
+  --radius-xl:         1.5rem;    /* 24px — bubbles, pill buttons       */
+  --radius-full:       9999px;    /* avatars, badges, pills             */
+
+  /* ── Shadow Scale ───────────────────────────────────────────────── */
+  --shadow-sm:  0 1px 3px 0 rgba(15,16,36,0.06), 0 1px 2px -1px rgba(15,16,36,0.06);
+  --shadow:     0 4px 6px -1px rgba(15,16,36,0.08), 0 2px 4px -2px rgba(15,16,36,0.08);
+  --shadow-md:  0 10px 15px -3px rgba(15,16,36,0.10), 0 4px 6px -4px rgba(15,16,36,0.10);
+  --shadow-lg:  0 20px 25px -5px rgba(15,16,36,0.12), 0 8px 10px -6px rgba(15,16,36,0.12);
+
+  /* ── Keep shadcn compatibility (maps to our tokens where possible) ─ */
+  --background-shadcn:    var(--background);
+  --foreground-shadcn:    var(--foreground);
+  --card:                 var(--surface);
+  --card-foreground:      var(--foreground);
+  --popover:              var(--surface-raised);
+  --popover-foreground:   var(--foreground);
+  --primary-shadcn:       var(--primary);
+  --primary-foreground:   var(--on-primary);
+  --secondary-shadcn:     var(--secondary);
+  --secondary-foreground: var(--secondary-foreground);
+  --muted:                var(--surface-hover);
+  --muted-foreground:     var(--foreground-subtle);
+  --accent:               var(--primary-soft);
+  --accent-foreground:    var(--primary);
+  --destructive:          var(--danger);
+  --border-shadcn:        var(--border);
+  --input-shadcn:         var(--input-border);
+  --ring:                 var(--primary);
+  --radius-shadcn:        var(--radius-md);
+}
+
+/* ── DARK MODE ──────────────────────────────────────────────────────────── */
+.dark {
+
+  /* ── Page & Surface ─────────────────────────────────────────────── */
+  --background:        #0c0d14;   /* deepest dark layer                 */
+  --surface:           #13141f;   /* chat panels, cards                 */
+  --surface-raised:    #1a1b2e;   /* modals, dropdowns                  */
+  --surface-hover:     #1f2035;   /* list-item hover                    */
+  --surface-active:    #252742;   /* selected item                      */
+  --overlay:           rgba(0, 0, 0, 0.65);
+
+  /* ── Brand — unchanged; dark mode gets a slightly lighter hover ─── */
+  --primary:           #191970;
+  --primary-hover:     #2225a0;   /* a touch lighter so it reads on dark*/
+  --primary-active:    #141559;
+  --primary-soft:      #1e1f45;   /* dark tint of primary               */
+  --primary-foreground:#ffffff;
+
+  /* ── Secondary ─────────────────────────────────────────────────── */
+  --secondary:         #1f2035;
+  --secondary-hover:   #252742;
+  --secondary-foreground: #a8b0d8;
+
+  /* ── Text Hierarchy ─────────────────────────────────────────────── */
+  --foreground:        #e8eaf0;
+  --foreground-muted:  #9aa5b4;
+  --foreground-subtle: #5a6478;
+  --on-primary:        #ffffff;
+
+  /* ── Borders ────────────────────────────────────────────────────── */
+  --border:            #1f2035;
+  --border-strong:     #2d3050;
+  --border-primary:    #191970;
+
+  /* ── Status Colors (slightly desaturated for dark readability) ─── */
+  --success:           #34d399;
+  --success-soft:      #064e3b;
+  --success-foreground:#a7f3d0;
+
+  --warning:           #fbbf24;
+  --warning-soft:      #451a03;
+  --warning-foreground:#fde68a;
+
+  --danger:            #f87171;
+  --danger-soft:       #450a0a;
+  --danger-foreground: #fca5a5;
+  --danger-hover:      #ef4444;
+
+  --info:              #60a5fa;
+  --info-soft:         #1e3a5f;
+  --info-foreground:   #bfdbfe;
+
+  /* ── Online / Presence ──────────────────────────────────────────── */
+  --online:            #4ade80;
+  --away:              #fbbf24;
+  --offline:           #5a6478;
+
+  /* ── Chat Bubbles ───────────────────────────────────────────────── */
+  --bubble-out:        #191970;
+  --bubble-out-fg:     #ffffff;
+  --bubble-in:         #1a1b2e;
+  --bubble-in-fg:      #e8eaf0;
+  --bubble-in-border:  #1f2035;
+
+  /* ── Sidebar ────────────────────────────────────────────────────── */
+  --sidebar:           #0f1020;
+  --sidebar-hover:     #1a1b2e;
+  --sidebar-active:    #1f2045;
+  --sidebar-foreground:#e8eaf0;
+  --sidebar-border:    #1f2035;
+
+  /* ── Input ──────────────────────────────────────────────────────── */
+  --input:             #13141f;
+  --input-border:      #2d3050;
+  --input-focus:       #2225a0;
+  --input-placeholder: #5a6478;
+
+  /* ── Scrollbar ──────────────────────────────────────────────────── */
+  --scrollbar-thumb:   #2d3050;
+  --scrollbar-track:   transparent;
+
+  /* ── Shadows (use opacity for dark mode depth) ──────────────────── */
+  --shadow-sm:  0 1px 3px 0 rgba(0,0,0,0.3),  0 1px 2px -1px rgba(0,0,0,0.3);
+  --shadow:     0 4px 6px -1px rgba(0,0,0,0.4), 0 2px 4px -2px rgba(0,0,0,0.4);
+  --shadow-md:  0 10px 15px -3px rgba(0,0,0,0.5), 0 4px 6px -4px rgba(0,0,0,0.5);
+  --shadow-lg:  0 20px 25px -5px rgba(0,0,0,0.6), 0 8px 10px -6px rgba(0,0,0,0.6);
+
+  /* ── shadcn dark compat ─────────────────────────────────────────── */
+  --card:              var(--surface);
+  --card-foreground:   var(--foreground);
+  --popover:           var(--surface-raised);
+  --popover-foreground:var(--foreground);
+  --muted:             var(--surface-hover);
+  --muted-foreground:  var(--foreground-subtle);
+  --accent:            var(--primary-soft);
+  --accent-foreground: #a8b0d8;
+  --destructive:       var(--danger);
+  --border-shadcn:     var(--border);
+  --input-shadcn:      var(--input-border);
+  --ring:              var(--primary-hover);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   TAILWIND v4 THEME MAPPING
+   Every --color-X variable here generates bg-X, text-X, border-X utilities.
+   Every --radius-X variable generates rounded-X utilities.
+   Every --shadow-X variable generates shadow-X utilities.
+═══════════════════════════════════════════════════════════════════════════ */
+@theme inline {
+
+  /* ── Page & Surface ────────────────────────────────────────────── */
+  --color-background:         var(--background);
+  --color-surface:            var(--surface);
+  --color-surface-raised:     var(--surface-raised);
+  --color-surface-hover:      var(--surface-hover);
+  --color-surface-active:     var(--surface-active);
+  --color-overlay:            var(--overlay);
+
+  /* ── Brand ─────────────────────────────────────────────────────── */
+  --color-primary:            var(--primary);
+  --color-primary-hover:      var(--primary-hover);
+  --color-primary-active:     var(--primary-active);
+  --color-primary-soft:       var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-on-primary:         var(--on-primary);
+
+  /* ── Secondary ─────────────────────────────────────────────────── */
+  --color-secondary:          var(--secondary);
+  --color-secondary-hover:    var(--secondary-hover);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  /* ── Text ──────────────────────────────────────────────────────── */
+  --color-foreground:         var(--foreground);
+  --color-foreground-muted:   var(--foreground-muted);
+  --color-foreground-subtle:  var(--foreground-subtle);
+
+  /* ── Borders ────────────────────────────────────────────────────── */
+  --color-border:             var(--border);
+  --color-border-strong:      var(--border-strong);
+  --color-border-primary:     var(--border-primary);
+
+  /* ── Status ─────────────────────────────────────────────────────── */
+  --color-success:            var(--success);
+  --color-success-soft:       var(--success-soft);
+  --color-success-foreground: var(--success-foreground);
+
+  --color-warning:            var(--warning);
+  --color-warning-soft:       var(--warning-soft);
+  --color-warning-foreground: var(--warning-foreground);
+
+  --color-danger:             var(--danger);
+  --color-danger-soft:        var(--danger-soft);
+  --color-danger-foreground:  var(--danger-foreground);
+  --color-danger-hover:       var(--danger-hover);
+
+  --color-info:               var(--info);
+  --color-info-soft:          var(--info-soft);
+  --color-info-foreground:    var(--info-foreground);
+
+  /* ── Presence ──────────────────────────────────────────────────── */
+  --color-online:             var(--online);
+  --color-away:               var(--away);
+  --color-offline:            var(--offline);
+
+  /* ── Chat Bubbles ───────────────────────────────────────────────── */
+  --color-bubble-out:         var(--bubble-out);
+  --color-bubble-out-fg:      var(--bubble-out-fg);
+  --color-bubble-in:          var(--bubble-in);
+  --color-bubble-in-fg:       var(--bubble-in-fg);
+  --color-bubble-in-border:   var(--bubble-in-border);
+
+  /* ── Sidebar ────────────────────────────────────────────────────── */
+  --color-sidebar:            var(--sidebar);
+  --color-sidebar-hover:      var(--sidebar-hover);
+  --color-sidebar-active:     var(--sidebar-active);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-border:     var(--sidebar-border);
+
+  /* ── Input ──────────────────────────────────────────────────────── */
+  --color-input:              var(--input);
+  --color-input-border:       var(--input-border);
+  --color-input-focus:        var(--input-focus);
+  --color-input-placeholder:  var(--input-placeholder);
+
+  /* ── Scrollbar ──────────────────────────────────────────────────── */
+  --color-scrollbar-thumb:    var(--scrollbar-thumb);
+
+  /* ── shadcn compat tokens ───────────────────────────────────────── */
+  --color-card:               var(--surface);
+  --color-card-foreground:    var(--foreground);
+  --color-popover:            var(--surface-raised);
+  --color-popover-foreground: var(--foreground);
+  --color-muted:              var(--surface-hover);
+  --color-muted-foreground:   var(--foreground-subtle);
+  --color-accent:             var(--primary-soft);
+  --color-accent-foreground:  var(--primary);
+  --color-destructive:        var(--danger);
+  --color-ring:               var(--primary);
+
+  /* ── Border radius ──────────────────────────────────────────────── */
+  --radius-radius-sm:         var(--radius-sm);
+  --radius-radius:            var(--radius);
+  --radius-radius-md:         var(--radius-md);
+  --radius-radius-lg:         var(--radius-lg);
+  --radius-radius-xl:         var(--radius-xl);
+  --radius-radius-full:       var(--radius-full);
+
+  /* ── Shadows ────────────────────────────────────────────────────── */
+  --shadow-shadow-sm:         var(--shadow-sm);
+  --shadow-shadow:            var(--shadow);
+  --shadow-shadow-md:         var(--shadow-md);
+  --shadow-shadow-lg:         var(--shadow-lg);
+
+  /* ── Typography (Geist from Next.js default) ────────────────────── */
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@custom-variant dark (&:is(.dark *));
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   BASE STYLES
+═══════════════════════════════════════════════════════════════════════════ */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans, system-ui, sans-serif);
+  }
+
+  /* Scrollbar styling */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+  *::-webkit-scrollbar { width: 5px; height: 5px; }
+  *::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: var(--radius-full);
+  }
+
+  /* Smooth dark/light transition */
+  *,
+  *::before,
+  *::after {
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 120ms ease;
+  }
+
+  /* Don't animate motion-sensitive users */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+
+  /* Selection highlight */
+  ::selection {
+    background-color: var(--primary);
+    color: var(--on-primary);
+  }
+}
