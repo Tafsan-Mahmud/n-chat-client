@@ -50,7 +50,7 @@ import { updateUserProfile } from '@/apis/userActions/updateProfile';
 import { validateImageFile } from '@/lib/validateImageFile';
 import { toast } from 'sonner';
 import { useAppDispatch, useAppSelector } from '@/store';
-import { setUser } from '@/store/userSlice';
+import { setUser } from '@/store/slice/userSlice';
 
 const img1 = 'https://i.ibb.co/NdHTBW2v/hero-4.jpg'
 const img2 = 'https://i.ibb.co/KjNsdBwY/hero-3.jpg'

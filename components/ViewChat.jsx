@@ -4,11 +4,7 @@ import TopBarViewChat from './TopBarViewChat';
 import { Image, SendHorizontal, Smile } from 'lucide-react';
 // Assuming fkMessege is correctly defined and imported
 import { fkMessege } from '../fakeMessege';
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipTrigger,
-} from "@/components/ui/tooltip"
+
 import {
     Popover,
     PopoverContent,
@@ -29,7 +25,7 @@ const ChatMessage = ({ message, isSender }) => {
 
     return (
         <div className={`flex my-2 ${isSender ? 'justify-end' : 'justify-start'}`}>
-            <div className={`p-3 rounded-lg max-w-xs lg:max-w-md ${isSender ? 'bg-blue-800 text-white' : 'bg-slate-100 dark:bg-gray-700'}`}>
+            <div className={`p-3 rounded-lg max-w-xs lg:max-w-md ${isSender ? 'bg-bubble-out text-white' : 'bg-bubble-in dark:bg-gray-700'}`}>
                 {/* 2. DANGER: Use dangerouslySetInnerHTML to render the <img> tags */}
                 <p
                     className="message-content"

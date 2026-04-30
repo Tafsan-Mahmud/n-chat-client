@@ -3,8 +3,9 @@
 import { useEffect } from 'react';
 import { Provider } from 'react-redux';
 import { store, useAppDispatch } from '@/store';
-import { setUser, clearUser } from '@/store/userSlice';
+import { setUser, clearUser } from '@/store/slice/userSlice';
 import { getMe } from '@/apis/authME';
+import { ThemeProvider } from 'next-themes'
 
 
 // inner component runs after Redux store is ready
@@ -37,8 +38,16 @@ function HydrateUser() {
 export default function UserProvider({ children }: { children: React.ReactNode }) {
     return (
         <Provider store={store}>
-            <HydrateUser />
-            {children}
+            <ThemeProvider
+                attribute="class"
+                defaultTheme="system"
+                enableSystem
+                disableTransitionOnChange={false}
+                storageKey="nchat-theme"
+            >
+                <HydrateUser />
+                {children}
+            </ThemeProvider>
         </Provider>
     );
 }

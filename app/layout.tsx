@@ -27,17 +27,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body
-      suppressHydrationWarning={true}
+        suppressHydrationWarning={true}
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        <Providers >
-          <UserProvider>
-          {children}
-          </UserProvider>
-        </Providers>
-         <Toaster position="top-center"/>
+        <UserProvider>
+          <Providers >
+            {children}
+          </Providers>
+        </UserProvider>
+        <Toaster position="top-center" />
       </body>
     </html>
   );

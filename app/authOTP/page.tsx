@@ -27,7 +27,7 @@ import { useRouter } from "next/navigation";
 import { Loader2Icon } from "lucide-react";
 import { toast } from "sonner";
 import { useAppDispatch } from "@/store";
-import { setUser } from "@/store/userSlice";
+import { setUser } from "@/store/slice/userSlice";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export default function AuthOTP() {

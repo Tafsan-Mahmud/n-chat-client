@@ -21,6 +21,7 @@ import { Eye, EyeOff, Loader2, Loader2Icon } from "lucide-react"
 import { SigninAuth } from "@/apis/handleSignin"
 import { toast } from "sonner"
 import { uriAuth } from "@/public/apiuri/uri"
+import ThemeToggle from "@/components/ThemeToggle"
 
 export default function Login() {
 
@@ -136,8 +137,9 @@ export default function Login() {
     return (
         <div className="min-h-screen relative flex flex-col">
             <Multibg />
+            <ThemeToggle/>
             <div className="flex-grow flex flex-col items-center justify-center p-4">
-                <Card className="w-full rounded-md max-w-sm shadow-none relative pt-12">
+                <Card className="w-full rounded-md bg-surface border border-border max-w-sm shadow-none relative pt-12">
                     <form onSubmit={handleSubmit}>
                         <div
                             className="absolute -top-10 left-1/2 -translate-x-1/2 w-17 h-17 rounded-full flex items-center justify-center overflow-hidden">
@@ -162,6 +164,7 @@ export default function Login() {
                                 <div className="grid gap-2">
                                     <Label htmlFor="email">Email</Label>
                                     <Input
+                                    className=""
                                         id="email"
                                         type="email"
                                         placeholder="Enter your email"
