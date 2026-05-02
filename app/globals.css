@@ -141,7 +141,7 @@
   --sidebar-active: #202245;
 
   /* Input */
-  --input: #1f1313;
+  --input: #13141f;
   --input-border: #2c2f50;
   --input-focus: #2225a8;
 
@@ -276,6 +276,29 @@
     font-family: var(--font-sans, system-ui, sans-serif);
   }
 
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="search"],
+  input[type="tel"],
+  input[type="url"],
+  textarea {
+    background-color: var(--input) !important;
+    border-color: var(--input-border) !important;
+    color: var(--text-base) !important;
+     height: 2.65rem !important;
+     box-shadow: none !important;
+  }
+    input[data-error="true"] {
+    border-color: var(--danger) !important;
+    outline-color: var(--danger) !important;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--text-subtle) !important;
+  }
+
   .custom-scrollbar-activeuser::-webkit-scrollbar {
     display: none;
   }
@@ -285,6 +308,19 @@
 
   .custom-scrollbar-container::-webkit-scrollbar {
     display: none;
+  }
+    .country-list-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .country-list-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .country-list-scroll::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: var(--r-full);
+  }
+  .country-list-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--text-subtle);
   }
 
   .custom-scrollbar-userDetails::-webkit-scrollbar {

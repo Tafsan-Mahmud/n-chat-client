@@ -137,9 +137,9 @@ export default function Login() {
     return (
         <div className="min-h-screen relative flex flex-col">
             <Multibg />
-            <ThemeToggle/>
+            <ThemeToggle />
             <div className="flex-grow flex flex-col items-center justify-center p-4">
-                <Card className="w-full rounded-md bg-surface border border-border max-w-sm shadow-none relative pt-12">
+                <Card className="w-full rounded-md bg-surface border border-border-base max-w-sm shadow-none relative pt-12">
                     <form onSubmit={handleSubmit}>
                         <div
                             className="absolute -top-10 left-1/2 -translate-x-1/2 w-17 h-17 rounded-full flex items-center justify-center overflow-hidden">
@@ -152,9 +152,9 @@ export default function Login() {
                         </div>
                         {/* Card Header */}
                         <CardHeader>
-                            <CardTitle className="text-2xl text-center mb-2">Sign In</CardTitle>
-                            <CardDescription className="text-center pb-5">
-                                Lorem, ipsum dolor sit amet consectetur adipisicing elit. Delectus, quam. Numquam eligendi soluta.
+                            <CardTitle className="text-2xl text-center text-text-base mb-2">Sign In</CardTitle>
+                            <CardDescription className="text-center pb-5 text-text-subtle">
+                               Enter your email and password to access your account and continue where you left off.
                             </CardDescription>
                         </CardHeader>
                         {/* Card Content (Form) */}
@@ -162,9 +162,8 @@ export default function Login() {
 
                             <div className="flex flex-col gap-7">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="email">Email</Label>
+                                    <Label className="text-text-base" htmlFor="email">Email</Label>
                                     <Input
-                                    className=""
                                         id="email"
                                         type="email"
                                         placeholder="Enter your email"
@@ -173,30 +172,32 @@ export default function Login() {
                                         onChange={handleInputChange}
                                     />
                                 </div>
-                                <div className="relative grid gap-2">
-                                    <div className="flex items-center">
-                                        <Label htmlFor="password">Password</Label>
+                                <div className="grid gap-2">
+                                    <Label className="text-text-base" htmlFor="password">Password</Label>
+                                    <div className="relative">
+                                        <Input
+                                            id="password"
+                                            placeholder="Enter password"
+                                            type={showPass ? 'text' : 'password'}
+                                            required
+                                            value={formData.password}
+                                            onChange={handleInputChange}
+                                            className="pr-10"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPass(prev => !prev)}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-text-subtle hover:text-text-base transition-colors"
+                                        >
+                                            {showPass ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                        </button>
                                     </div>
-                                    <div className='absolute bottom-[1px] right-1 rounded-tr-md rounded-br-md flex justify-center items-center  w-10 h-8 bg-white '>
-                                        {
-                                            showPass ?
-                                                <EyeOff onClick={() => setShowPass(false)} className='w-5 text-slate-600 cursor-pointer' />
-                                                :
-                                                <Eye onClick={() => setShowPass(true)} className='w-5 text-slate-600 cursor-pointer' />
-                                        }
-                                    </div>
-                                    <Input id="password" placeholder="Enter password"
-                                        type={`${showPass ? 'text' : 'password'}`}
-                                        required
-                                        value={formData.password}
-                                        onChange={handleInputChange}
-                                    />
                                 </div>
                             </div>
                             <div className="flex justify-end mt-3">
                                 <span
                                     onClick={handleForgotClick}
-                                    className={`text-sm underline-offset-4 flex items-center gap-2 ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:underline cursor-pointer'} `} >
+                                    className={`text-sm underline-offset-4 flex items-center gap-2 text-text-muted ${loading ? 'opacity-50 cursor-not-allowed' : 'hover:underline cursor-pointer'} `} >
                                     {loading && <Loader2 className="w-4 h-4 animate-spin" />}
                                     {loading ? 'Forgot your password...' : 'Forgot your password?'}
                                 </span>
@@ -205,7 +206,7 @@ export default function Login() {
                         </CardContent>
                         {/* Card Footer (Button) */}
                         <CardFooter className="flex-col gap-2 mt-3">
-                            <Button type="submit" disabled={isClicked} className="w-full cursor-pointer my-3 bg-blue-800 hover:bg-blue-900">
+                            <Button type="submit" disabled={isClicked} className="w-full text-text-on-primary cursor-pointer my-3 bg-primary hover:bg-primary-hover">
                                 {
                                     isClicked ? <><Loader2Icon className="animate-spin" />
                                         Please wait..</> : 'Sign In'
@@ -213,8 +214,8 @@ export default function Login() {
                             </Button>
                         </CardFooter>
                         {/* "New User?" Section */}
-                        <div className="text-center my-3 text-sm ">
-                            <span><span className="text-neutral-400">New User?</span> <Link href={'/register'}>Create and account</Link></span>
+                        <div className="text-center my-3 text-sm">
+                            <span><span className="text-text-muted">New User?</span> <Link className="text-text-base font-semibold" href={'/register'}>Create and account</Link></span>
                         </div>
                     </form>
                 </Card>

@@ -24,7 +24,7 @@ import Link from "next/link";
 import Ppts from "@/components/ppts";
 import Image from 'next/image';
 import Multibg from '@/components/multibg';
-import { CircleAlert, Eye, EyeOff, Loader2Icon } from 'lucide-react';
+import { CircleAlert, Eye, EyeOff, Loader2Icon, Lock } from 'lucide-react';
 import { registerAuth } from '@/apis/handleRegister';
 import { useRouter } from 'next/navigation';
 import {
@@ -36,6 +36,7 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
+import ThemeToggle from "@/components/ThemeToggle";
 // IMPORTANT: This interface MUST match the 'CountryOption' in your components/CountrySelect.tsx
 interface SelectedCountryOption {
     value: string; // This is the COUNTRY NAME (e.g., "United States")
@@ -50,6 +51,7 @@ export default function Register() {
     const [showPassConfirm, setShowPassConfirm] = useState(false);
     const [confirmPassError, setConfirmPassError] = useState(false);
     const [countryError, setCountryError] = useState(false);
+    const [genderError, setGenderError] = useState(false);
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -61,11 +63,15 @@ export default function Register() {
 
     const handleSelectChange = useCallback((id: string, value: string) => {
         setFormData(prev => ({ ...prev, [id]: value }));
+        setGenderError(false)
     }, []);
 
     const handleInputChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
         const { id, value } = e.target;
         setFormData(prev => ({ ...prev, [id]: value }));
+        if (id === 'confirmPassword' || id === 'password') {
+            setConfirmPassError(false)
+        }
     }, []);
 
     const handleCountryDropdownChange = useCallback((selectedOption: SelectedCountryOption | null) => {
@@ -81,6 +87,7 @@ export default function Register() {
 
         if (formData.password === formData.confirmPassword) {
             setConfirmPassError(false)
+            if(formData.gender === '') return setGenderError(true);
             if (formData.country === '') {
                 setCountryError(true)
             } else {
@@ -88,16 +95,16 @@ export default function Register() {
                 setCountryError(false)
                 const res = await registerAuth(formData, router);
 
-                if(res?.status === 429){
-                      toast("Warning!", {
-                            style: {
-                                color: "#f43f5e"
-                            },
-                            description: res.message,
-                            richColors: true,
-                        });
+                if (res?.status === 429) {
+                    toast("Warning!", {
+                        style: {
+                            color: "#f43f5e"
+                        },
+                        description: res.message,
+                        richColors: true,
+                    });
                 }
-                
+
                 if (res && typeof res === 'object' && 'status' in res && 'message' in res) {
                     if (res.status === 'SUCCESS') {
                         setFormData({
@@ -141,8 +148,9 @@ export default function Register() {
     return (
         <div className="min-h-screen relative flex flex-col">
             <Multibg />
+            <ThemeToggle />
             <div className="flex-grow flex flex-col items-center justify-center mt-10 p-4">
-                <Card className="w-full rounded-md max-w-sm shadow-none relative pt-9">
+                <Card className="w-full rounded-md bg-surface border border-border-base max-w-sm shadow-none relative pt-9">
                     <div
                         className="absolute -top-10 left-1/2 -translate-x-1/2 w-17 h-17 rounded-full flex items-center justify-center overflow-hidden">
                         <div className='cursor-pointer w-[150px] h-[80px]'>
@@ -154,15 +162,15 @@ export default function Register() {
                     </div>
                     <form onSubmit={handleSubmit}>
                         <CardHeader>
-                            <CardTitle className="text-xl text-center text-slate-700 ">Create Account</CardTitle>
-                            <CardDescription className="text-center text-sm mb-5">
-                                Lorem, ipsum dolor sit amet sdf amet eligendi soluta.
+                            <CardTitle className="text-2xl text-center text-text-base ">Create Account</CardTitle>
+                            <CardDescription className="text-center text-sm mb-5 text-text-subtle">
+                                Create an account to get started. It only takes a minute to join our community.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <div className="flex flex-col gap-5">
                                 <div className="grid gap-2">
-                                    <Label htmlFor="name">Name</Label>
+                                    <Label className="text-text-base" htmlFor="name">Name</Label>
                                     <Input
                                         id="name"
                                         type="text"
@@ -174,7 +182,7 @@ export default function Register() {
                                 </div>
                                 <div className="grid gap-2">
                                     <div className="flex items-center">
-                                        <Label htmlFor="email">Email</Label>
+                                        <Label className="text-text-base" htmlFor="email">Email</Label>
                                     </div>
                                     <Input
                                         id="email"
@@ -188,7 +196,16 @@ export default function Register() {
 
                                 <div className="grid gap-2">
                                     <div className="flex items-center">
-                                        <Label htmlFor="gender">Select Gender</Label>
+                                        <Label className="text-text-base" htmlFor="gender">Gender {genderError &&
+                                            <Tooltip>
+                                                <TooltipTrigger>
+                                                    <CircleAlert className='text-danger w-4' />
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <p>Please select your Gender</p>
+                                                </TooltipContent>
+                                            </Tooltip>
+                                        }</Label>
                                     </div>
 
                                     <Select
@@ -196,11 +213,11 @@ export default function Register() {
                                         onValueChange={(value) => handleSelectChange('gender', value)}
                                         value={formData.gender}
                                     >
-                                        <SelectTrigger id='gender' className="w-full font-semibold">
+                                        <SelectTrigger id='gender' className="w-full font-semibold shadow-none" style={genderError ? { borderColor: 'var(--danger)' } : {}}>
                                             <SelectValue placeholder="Select your gender" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectGroup>
+                                            <SelectGroup className="text-text-base hover:text-text-base">
                                                 <SelectLabel>--- Select your gender ---</SelectLabel>
                                                 <SelectItem value="Male">Male</SelectItem>
                                                 <SelectItem value="Female">Female</SelectItem>
@@ -210,10 +227,10 @@ export default function Register() {
                                 </div>
                                 <div className="grid gap-2">
                                     <div className="flex items-center">
-                                        <Label htmlFor="country">Country {countryError &&
+                                        <Label className="text-text-base" htmlFor="country">Country {countryError &&
                                             <Tooltip>
                                                 <TooltipTrigger>
-                                                    <CircleAlert className='text-red-500 w-4' />
+                                                    <CircleAlert className='text-danger w-4' />
                                                 </TooltipTrigger>
                                                 <TooltipContent>
                                                     <p>Please select your Country</p>
@@ -227,63 +244,62 @@ export default function Register() {
                                         onChange={handleCountryDropdownChange}
                                     />
                                 </div>
-                                <div className="relative grid gap-2">
-                                    <div className="flex items-center">
-                                        <Label htmlFor="password">Password</Label>
+                                <div className="grid gap-2">
+                                    <Label className="text-text-base" htmlFor="password">Password</Label>
+                                    <div className="relative">
+                                        <Input
+                                            id="password"
+                                            placeholder="Enter password"
+                                            type={showPass ? 'text' : 'password'}
+                                            required
+                                            value={formData.password}
+                                            onChange={handleInputChange}
+                                            className="pl-10 pr-10"
+                                        />
+                                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-subtle pointer-events-none" />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPass(prev => !prev)}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-text-subtle hover:text-text-base transition-colors"
+                                        >
+                                            {showPass ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                        </button>
                                     </div>
-                                    <div className='absolute bottom-[1px] right-1 rounded-tr-md rounded-br-md flex justify-center items-center  w-10 h-8 bg-white '>
-                                        {
-                                            showPass ?
-                                                <EyeOff onClick={() => setShowPass(false)} className='w-5 text-slate-600 cursor-pointer' />
-                                                :
-                                                <Eye onClick={() => setShowPass(true)} className='w-5 text-slate-600 cursor-pointer' />
-                                        }
-                                    </div>
-                                    <Input
-                                        id="password"
-                                        placeholder="Enter password"
-                                        type={`${showPass ? 'text' : 'password'}`}
-                                        required
-                                        value={formData.password}
-                                        onChange={handleInputChange}
-                                    />
                                 </div>
-                                <div className="relative grid gap-2">
-                                    <div className="flex items-center">
-                                        <Label htmlFor="password">Confirm Password {confirmPassError &&
-                                            <Tooltip>
-                                                <TooltipTrigger>
-                                                    <CircleAlert className='text-red-500 w-4' />
-                                                </TooltipTrigger>
-                                                <TooltipContent>
-                                                    <p>Password does not match</p>
-                                                </TooltipContent>
-                                            </Tooltip>
-                                        }</Label>
+
+                                <div className="grid gap-2">
+                                    <Label htmlFor="confirmPassword" className="text-text-base">
+                                        Confirm Password
+                                    </Label>
+                                    <div className="relative">
+                                        <Input
+                                            id="confirmPassword"
+                                            placeholder="Confirm password"
+                                            type={showPassConfirm ? 'text' : 'password'}
+                                            required
+                                            value={formData.confirmPassword}
+                                            onChange={handleInputChange}
+                                            className={'pl-10 pr-10'}
+                                            data-error={confirmPassError ? "true" : undefined}
+                                        />
+                                        <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-text-subtle pointer-events-none" />
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowPassConfirm(prev => !prev)}
+                                            className="absolute right-3 top-1/2 -translate-y-1/2 text-text-subtle hover:text-text-base transition-colors"
+                                        >
+                                            {showPassConfirm ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                                        </button>
                                     </div>
-                                    <div className='absolute bottom-[1px] right-1 rounded-tr-md rounded-br-md flex justify-center items-center  w-10 h-8 bg-white '>
-                                        {
-                                            showPassConfirm ?
-                                                <EyeOff onClick={() => setShowPassConfirm(false)} className='w-5 text-slate-600 cursor-pointer' />
-                                                :
-                                                <Eye onClick={() => setShowPassConfirm(true)} className='w-5 text-slate-600 cursor-pointer' />
-                                        }
-                                    </div>
-                                    <Input
-                                        className={`${confirmPassError && 'border-red-500 '}`}
-                                        id="confirmPassword"
-                                        placeholder="Confirm Password"
-                                        type={`${showPassConfirm ? 'text' : 'password'}`}
-                                        required
-                                        value={formData.confirmPassword}
-                                        onChange={handleInputChange}
-                                    />
+                                    {confirmPassError && (
+                                        <p className="text-danger text-sm">password does not match!</p>
+                                    )}
                                 </div>
                             </div>
 
                         </CardContent>
                         <CardFooter className="flex-col gap-2 mt-5">
-                            <Button disabled={isClicked} type="submit" className="cursor-pointer w-full bg-blue-800 hover:bg-blue-900">
+                            <Button disabled={isClicked} type="submit" className="cursor-pointer w-full bg-primary hover:bg-primary-hover text-text-onprimary">
                                 {
                                     isClicked ? <><Loader2Icon className="animate-spin" />
                                         Please wait..</> : 'Create Account'
@@ -292,7 +308,7 @@ export default function Register() {
                         </CardFooter>
                     </form>
                     <div className="text-center my-2 text-sm">
-                        <span><span className="text-neutral-400">Already have an account ?</span> <Link href={'/signin'}>Sign in instead</Link></span>
+                        <span><span className="text-text-muted">Already have an account ?</span> <Link className="text-text-base font-semibold" href={'/signin'}>Sign in instead</Link></span>
                     </div>
                 </Card>
                 <Ppts />

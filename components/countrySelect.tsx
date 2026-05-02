@@ -1,4 +1,3 @@
-// components/CountrySelect.tsx
 "use client";
 
 import * as React from "react";
@@ -12,7 +11,6 @@ import {
 } from "react";
 import { Check, ChevronsUpDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import {
   Command,
   CommandEmpty,
@@ -29,7 +27,6 @@ import {
 import { Country, CountryData } from "@/public/country";
 import { FixedSizeList } from "react-window";
 
-
 interface CountryOption {
   value: string;
   label: string;
@@ -38,149 +35,144 @@ interface CountryOption {
 }
 
 interface CountrySelectProps {
-  err:boolean
+  err: boolean;
   value: string | null;
   onChange: (selectedOption: CountryOption | null) => void;
 }
 
-const ITEM_HEIGHT = 40; // Approximate height of each CommandItem for FixedSizeList
-const MAX_LIST_HEIGHT = 300; // Max height for the virtualized list
+const ITEM_HEIGHT = 36;
+const MAX_LIST_HEIGHT = 252; // exactly 7 items × 36px
 
-const CountrySelect: React.FC<CountrySelectProps> = ({err, value, onChange }) => {
+const CountrySelect: React.FC<CountrySelectProps> = ({ err, value, onChange }) => {
   const [open, setOpen] = useState(false);
   const [searchValue, setSearchValue] = useState("");
-
   const deferredSearchValue = useDeferredValue(searchValue);
 
-  const countryOptions: CountryOption[] = useMemo(() => {
-    return Country.map((country: CountryData) => ({
+  const countryOptions: CountryOption[] = useMemo(() =>
+    Country.map((country: CountryData) => ({
       value: country.name,
-      label: `${country.name}`,
+      label: country.name,
       id: country.id,
       callCode: country.callingCode,
-    }));
-  }, []);
+    })), []);
 
-  const countryMap = useMemo(() => {
-    return new Map(countryOptions.map((option) => [option.value, option]));
-  }, [countryOptions]);
+  const countryMap = useMemo(() =>
+    new Map(countryOptions.map((o) => [o.value, o])),
+    [countryOptions]);
 
-  const selectedOptionLabel = useMemo(() => {
-    return value
-      ? countryMap.get(value)?.label || "Select Country..."
-      : "Select Country...";
-  }, [value, countryMap]);
-
-  const handleSelect = useCallback(
-    (currentValue: string) => {
-      const newSelectedOption = countryMap.get(currentValue) || null;
-      onChange(newSelectedOption);
-      setOpen(false);
-      setSearchValue("");
-    },
-    [onChange, countryMap]
-  );
+  const selectedOptionLabel = useMemo(() =>
+    value ? countryMap.get(value)?.label ?? "Select country..." : "Select country...",
+    [value, countryMap]);
 
   const filteredOptions = useMemo(() => {
-    if (!deferredSearchValue) {
-      return countryOptions;
-    }
-    const lowerCaseSearch = deferredSearchValue.toLowerCase();
-    const filtered = countryOptions.filter(
-      (option) =>
-        option.label.toLowerCase().includes(lowerCaseSearch) ||
-        option.value.toLowerCase().includes(lowerCaseSearch)
-    );
-    return filtered;
+    if (!deferredSearchValue) return countryOptions;
+    const q = deferredSearchValue.toLowerCase();
+    return countryOptions.filter((o) => o.label.toLowerCase().includes(q));
   }, [countryOptions, deferredSearchValue]);
 
   const listRef = useRef<FixedSizeList>(null);
 
   useEffect(() => {
     if (open && listRef.current && value && filteredOptions.length > 0) {
-      const selectedIndex = filteredOptions.findIndex(
-        (option) => option.value === value
-      );
-
-      if (selectedIndex !== -1) {
-        requestAnimationFrame(() => {
-          listRef.current?.scrollToItem(selectedIndex, "center");
-        });
-      }
+      const idx = filteredOptions.findIndex((o) => o.value === value);
+      if (idx !== -1) requestAnimationFrame(() => listRef.current?.scrollToItem(idx, "center"));
     }
   }, [open, value, filteredOptions]);
 
-  const Row = useCallback(
-    ({ index, style }: { index: number; style: React.CSSProperties }) => {
-      const option = filteredOptions[index];
+  const handleSelect = useCallback((currentValue: string) => {
+    onChange(countryMap.get(currentValue) ?? null);
+    setOpen(false);
+    setSearchValue("");
+  }, [onChange, countryMap]);
 
-      if (!option) {
-        return null;
-      }
- const isSelected = value === option.value;
-      return (
-        <CommandItem
-          key={option.id}
-          value={option.value}
-          onSelect={() => handleSelect(option.value)}
-          style={style}
-           className={cn(
-            "flex items-center",
-            isSelected ? "bg-accent text-accent-foreground" : ""
-          )}
-        >
-          <Check
-            className={cn(
-              "mr-2 h-4 w-4",
-              value === option.value ? "opacity-100" : "opacity-0"
-            )}
-          />
-          {option.label}
-        </CommandItem>
-      );
-    },
-    [filteredOptions, handleSelect, value]
-  );
+  const Row = useCallback(({ index, style }: { index: number; style: React.CSSProperties }) => {
+    const option = filteredOptions[index];
+    if (!option) return null;
+    const isSelected = value === option.value;
+    return (
+      <CommandItem
+        key={option.id}
+        value={option.value}
+        onSelect={() => handleSelect(option.value)}
+        style={style}
+        className={cn(
+          "flex items-center gap-2 px-2 rounded-sm text-sm cursor-pointer select-none",
+          "text-text-base",
+          // hover
+          "aria-selected:bg-surface-hover aria-selected:text-text-base",
+          // selected
+          isSelected && "!bg-primary-soft text-text-base"
+        )}
+      >
+        <Check className={cn("w-4 h-4 shrink-0 text-primary", isSelected ? "opacity-100" : "opacity-0")} />
+        {option.label}
+      </CommandItem>
+    );
+  }, [filteredOptions, handleSelect, value]);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
+
       <PopoverTrigger asChild>
-        <Button
-          variant="outline"
-          role="combobox"
+
+        {/* Trigger — matches SelectTrigger style */}
+        <button
+          type="button"
           aria-expanded={open}
+          style={err ? { borderColor: "var(--danger)" } : {}}
           className={cn(
-            "w-full justify-between",
-            err &&'border-red-500',
-            !value && "text-muted-foreground" // This is the new line
+            "flex w-full items-center justify-between gap-2 rounded-md border px-3 py-2 text-sm outline-none",
+            "bg-surface border-input-border",
+            "hover:bg-surface-hover",
+            "focus-visible:border-input-focus focus-visible:ring-2 focus-visible:ring-input-focus/30",
+            "transition-[color,box-shadow]",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            "h-9",
+            value ? "text-text-base" : "text-text-subtle"
           )}
         >
-          {selectedOptionLabel}
-          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-        </Button>
+          <span className="truncate">{selectedOptionLabel}</span>
+          <ChevronsUpDown className="w-4 h-4 text-text-subtle shrink-0 opacity-50" />
+        </button>
       </PopoverTrigger>
+
       <PopoverContent
-        className="w-[var(--radix-popover-trigger-width)] p-0"
+
+        className={cn(
+          // match SelectContent style
+          "p-0 pt-1  w-[var(--radix-popover-trigger-width)]",
+          "bg-surface border border-border-base rounded-md shadow-md",
+          "text-text-base"
+        )}
       >
-        <Command>
+        <Command className="bg-transparent">
+
+          {/* Search input */}
           <CommandInput
             placeholder="Search country..."
             value={searchValue}
             onValueChange={setSearchValue}
+            className=" text-text-base placeholder:text-text-subtle shadow-none text-sm"
           />
-          <CommandList>
+
+          <CommandList
+            // ── Kill CommandList's own overflow so only FixedSizeList scrolls ──
+            className="overflow-hidden max-h-none"
+          >
             {filteredOptions.length === 0 ? (
-              <CommandEmpty className="py-6 text-center text-sm">
+              <CommandEmpty className="py-6 text-center text-sm text-text-subtle">
                 No country found.
               </CommandEmpty>
             ) : (
-              <CommandGroup>
+              <CommandGroup className="p-1 overflow-hidden">
                 <FixedSizeList
+                  ref={listRef}
                   height={Math.min(filteredOptions.length * ITEM_HEIGHT, MAX_LIST_HEIGHT)}
                   itemCount={filteredOptions.length}
                   itemSize={ITEM_HEIGHT}
                   width="100%"
-                  ref={listRef}
+                  className="country-list-scroll"
+                  style={{ overflowX: "hidden" }} // only vertical scroll, no horizontal
                 >
                   {Row}
                 </FixedSizeList>
